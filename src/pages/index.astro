@@ -1,38 +1,165 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PegasusHeroArt from '../components/PegasusHeroArt';
 import { site } from '../config';
 import { getCollection } from 'astro:content';
 import { byDateDesc, formatDate, getPostPath, toDateAttribute } from '../lib/posts';
 
 const posts = (await getCollection('blog')).sort(byDateDesc);
+const recentNotes = (await getCollection('note')).sort(byDateDesc).slice(0, 3);
 ---
 
 <BaseLayout title={site.name} description={site.description}>
-  <section class="intro">
-    <h1>{site.name}</h1>
-    <p class="lead">{site.description}</p>
+  <!-- Hero Section with restrained masked chessboard accent in the upper-right corner -->
+  <section class="relative pb-12 sm:pb-16">
+    <!-- Masked diagonal monochrome chessboard motif — purely atmospheric, never touches text contrast -->
+    <div
+      aria-hidden="true"
+      class="chess-motif pointer-events-none absolute -top-10 right-0 -z-10 h-64 w-72 sm:h-80 sm:w-96"
+      style="mask-image: radial-gradient(ellipse 72% 72% at 86% 18%, rgba(0, 0, 0, 0.92), transparent 76%); -webkit-mask-image: radial-gradient(ellipse 72% 72% at 86% 18%, rgba(0, 0, 0, 0.92), transparent 76%);"
+    ></div>
+
+    <div class="grid grid-cols-1 items-center gap-8 md:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] md:gap-10">
+      <!-- Left Editorial Copy -->
+      <div>
+        <div class="mb-5 flex items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            class="inline-block h-2 w-2 rotate-45 shrink-0"
+            style="background-color: var(--ink-crimson);"
+          ></span>
+          <span class="font-mono text-[11px] font-medium tracking-[0.22em] text-[var(--ink-muted)] uppercase">
+            {site.eyebrow}
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-start gap-3.5 sm:gap-4">
+          <h1 class="m-0 font-serif text-[clamp(2.05rem,4.6vw,3rem)] leading-[1.2] font-bold tracking-[-0.025em] text-[var(--ink-text)]">
+            {site.tagline}
+          </h1>
+
+          <!-- Minimalist Chinese vermilion stamp seal (骑射手记) -->
+          <span class="seal-stamp mt-1 shrink-0" aria-label={`${site.seal[0]}${site.seal[1]}印章`}>
+            <span>{site.seal[0]}</span>
+            <span>{site.seal[1]}</span>
+          </span>
+        </div>
+
+        <p class="mt-5 max-w-[34rem] text-[1.03rem] leading-[1.85] text-[var(--ink-muted)]">
+          {site.description}
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm">
+          <a
+            href="#posts-heading"
+            class="group inline-flex items-center gap-2 font-medium text-[var(--ink-text)] no-underline transition-colors hover:text-[var(--ink-crimson)]"
+          >
+            <span>阅读文章</span>
+            <span
+              aria-hidden="true"
+              class="inline-block font-mono text-xs text-[var(--ink-crimson)] transition-transform duration-200 group-hover:translate-y-0.5"
+            >
+              ↓
+            </span>
+          </a>
+
+          <a
+            href="/note/"
+            class="group inline-flex items-center gap-1.5 text-[var(--ink-muted)] no-underline transition-colors hover:text-[var(--ink-text)]"
+          >
+            <span>随笔 Note</span>
+            <span
+              aria-hidden="true"
+              class="inline-block transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[var(--ink-crimson)]"
+            >
+              →
+            </span>
+          </a>
+
+          <a
+            href="/about/"
+            class="group inline-flex items-center gap-1.5 text-[var(--ink-muted)] no-underline transition-colors hover:text-[var(--ink-text)]"
+          >
+            <span>关于{site.name}</span>
+            <span
+              aria-hidden="true"
+              class="inline-block transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[var(--ink-crimson)]"
+            >
+              →
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Layered Sharp-Ink Pegasus & Reflex Bow Art -->
+      <div class="flex items-center justify-center md:justify-end">
+        <PegasusHeroArt client:visible />
+      </div>
+    </div>
   </section>
 
-  <section aria-labelledby="posts-heading">
-    <h2 id="posts-heading" class="section-title">文章</h2>
+  <hr class="ink-hairline" />
+
+  <!-- Recent Articles List -->
+  <section aria-labelledby="posts-heading" class="pt-11 pb-12 sm:pt-14 sm:pb-14">
+    <div class="mb-7 flex items-baseline justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <span
+          aria-hidden="true"
+          class="inline-block h-1.5 w-1.5 rotate-45"
+          style="background-color: var(--ink-crimson);"
+        ></span>
+        <h2
+          id="posts-heading"
+          class="m-0 font-serif text-xl font-bold tracking-tight text-[var(--ink-text)]"
+        >
+          文章
+        </h2>
+      </div>
+      <span class="font-mono text-xs tabular-nums tracking-wider text-[var(--ink-muted)]">
+        {String(posts.length).padStart(2, '0')} 篇
+      </span>
+    </div>
 
     {
       posts.length === 0 ? (
-        <p>还没有文章。在 <code>src/content/blog</code> 中添加 Markdown 文件即可发布。</p>
+        <p class="text-[var(--ink-muted)]">
+          还没有文章。在 <code>src/content/blog</code> 中添加 Markdown 文件即可发布。
+        </p>
       ) : (
-        <ul class="post-list">
+        <ul class="m-0 list-none divide-y divide-[var(--border)] border-y border-[var(--border)] p-0">
           {posts.map((post) => (
-            <li class="post-item">
+            <li>
               <article>
-                <h3>
-                  <a href={getPostPath(post.id)}>{post.data.title}</a>
-                </h3>
-                <p class="post-meta">
-                  <time datetime={toDateAttribute(post.data.pubDate)}>
-                    {formatDate(post.data.pubDate)}
-                  </time>
-                </p>
-                <p class="post-description">{post.data.description}</p>
+                <a
+                  href={getPostPath(post.id)}
+                  class="group block py-6 no-underline transition-colors sm:py-7"
+                >
+                  <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline sm:gap-6">
+                    <h3 class="m-0 flex items-center gap-2.5 font-serif text-[1.18rem] leading-snug font-semibold text-[var(--ink-text)] transition-transform duration-200 group-hover:translate-x-1.5">
+                      <span>{post.data.title}</span>
+                      <span
+                        aria-hidden="true"
+                        class="inline-block -translate-x-1 font-sans text-base text-[var(--ink-crimson)] opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
+                      >
+                        →
+                      </span>
+                    </h3>
+
+                    <time
+                      datetime={toDateAttribute(post.data.pubDate)}
+                      class="shrink-0 font-mono text-xs tabular-nums tracking-wide text-[var(--ink-muted)]"
+                    >
+                      {formatDate(post.data.pubDate)}
+                    </time>
+                  </div>
+
+                  {post.data.description && (
+                    <p class="mt-2.5 mb-0 max-w-[42rem] text-[0.95rem] leading-relaxed text-[var(--ink-muted)] transition-transform duration-200 group-hover:translate-x-1.5">
+                      {post.data.description}
+                    </p>
+                  )}
+                </a>
               </article>
             </li>
           ))}
@@ -41,5 +168,91 @@ const posts = (await getCollection('blog')).sort(byDateDesc);
     }
   </section>
 
-  <p class="about-link"><a href="/about/">了解关于这个网站 →</a></p>
+  <!-- Compact Recent Notes Strip + About Navigation -->
+  <section aria-labelledby="notes-preview-heading" class="pb-4">
+    <div class="mb-5 flex items-baseline justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <span
+          aria-hidden="true"
+          class="inline-block h-1.5 w-1.5 rotate-45 bg-[var(--ink-muted)] opacity-70"
+        ></span>
+        <h2
+          id="notes-preview-heading"
+          class="m-0 font-serif text-lg font-bold tracking-tight text-[var(--ink-text)]"
+        >
+          Note · 随记
+        </h2>
+      </div>
+
+      <a
+        href="/note/"
+        class="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-[var(--ink-muted)] no-underline transition-colors hover:text-[var(--ink-crimson)]"
+      >
+        <span>查看全部</span>
+        <span
+          aria-hidden="true"
+          class="inline-block transition-transform duration-200 group-hover:translate-x-1"
+        >
+          →
+        </span>
+      </a>
+    </div>
+
+    {recentNotes.length > 0 && (
+      <ul class="m-0 list-none divide-y divide-[var(--border)] border-t border-[var(--border)] p-0">
+        {recentNotes.map((note) => (
+          <li>
+            <a
+              href={getPostPath(note.id, 'note')}
+              class="group flex flex-col justify-between gap-1.5 py-4 no-underline sm:flex-row sm:items-baseline sm:gap-6"
+            >
+              <span class="flex items-center gap-2 font-medium text-[var(--ink-text)] transition-transform duration-200 group-hover:translate-x-1.5">
+                <span>{note.data.title}</span>
+                <span
+                  aria-hidden="true"
+                  class="-translate-x-1 text-sm text-[var(--ink-crimson)] opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
+                >
+                  →
+                </span>
+              </span>
+              <time
+                datetime={toDateAttribute(note.data.pubDate)}
+                class="shrink-0 font-mono text-xs tabular-nums text-[var(--ink-muted)]"
+              >
+                {formatDate(note.data.pubDate)}
+              </time>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-6 text-sm">
+      <a
+        href="/note/"
+        class="group inline-flex items-center gap-1.5 text-[var(--ink-muted)] no-underline transition-colors hover:text-[var(--ink-text)]"
+      >
+        <span>进入 Note 随记索引</span>
+        <span
+          aria-hidden="true"
+          class="inline-block transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[var(--ink-crimson)]"
+        >
+          →
+        </span>
+      </a>
+
+      <a
+        href="/about/"
+        class="group inline-flex items-center gap-1.5 text-[var(--ink-muted)] no-underline transition-colors hover:text-[var(--ink-text)]"
+      >
+        <span>了解关于{site.name}</span>
+        <span
+          aria-hidden="true"
+          class="inline-block transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[var(--ink-crimson)]"
+        >
+          →
+        </span>
+      </a>
+    </div>
+  </section>
 </BaseLayout>

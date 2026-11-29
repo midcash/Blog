@@ -1,18 +1,91 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../config';
 ---
 
-<BaseLayout title="关于" description="关于这个网站的占位介绍。">
-  <article class="page">
-    <h1>关于</h1>
+<BaseLayout title="关于" description={`关于${site.name}——${site.description}`}>
+  <article class="mx-auto max-w-[46rem]">
+    <header class="mb-10">
+      <div class="mb-4 flex items-center gap-2.5">
+        <span
+          aria-hidden="true"
+          class="inline-block h-2 w-2 rotate-45"
+          style="background-color: var(--ink-crimson);"
+        ></span>
+        <span class="font-mono text-[11px] font-medium tracking-[0.22em] text-[var(--ink-muted)] uppercase">
+          ABOUT · 序言
+        </span>
+      </div>
 
-    <p>
-      这里是关于页的占位介绍。请把它替换成你自己的简介、关注方向或联系方式。
-    </p>
-    <p>
-      本网站用于记录开发实践与学习笔记，目前使用 Astro 和 Markdown 构建。
-    </p>
+      <div class="flex flex-wrap items-center gap-3.5">
+        <h1 class="m-0 font-serif text-[clamp(1.85rem,3.8vw,2.4rem)] leading-tight font-bold tracking-[-0.02em] text-[var(--ink-text)]">
+          关于{site.name}
+        </h1>
+        <span class="seal-stamp" aria-label={`${site.seal[0]}${site.seal[1]}印章`}>
+          <span>{site.seal[0]}</span>
+          <span>{site.seal[1]}</span>
+        </span>
+      </div>
 
-    <p><a href="/">← 返回首页</a></p>
+      <p class="mt-3.5 mb-0 font-serif text-[1.02rem] tracking-wide text-[var(--ink-muted)]">
+        {site.tagline}
+      </p>
+
+      <hr class="ink-hairline mt-8" />
+    </header>
+
+    <div class="prose">
+      <p>
+        <strong>{site.name}</strong> 是一个记录开发实践、前端第一性原则与系统思考的个人写作空间。
+        视觉与交互上追求克制的现代水墨留白——以宣纸白昼与玄墨黑夜映照昼夜阅读节律，将绝大多数版面还给文字本身。
+      </p>
+
+      <p>
+        站点基于 <strong>Astro</strong> 与 Markdown 构建，保留静态站点的轻量与高速，同时借助顶部灵动岛统一收纳导航、检索、目录与阅读进度，让长文阅读不被多余的界面噪音打断。
+      </p>
+
+      <blockquote>
+        <p>
+          <strong>待自定义个人简介：</strong>请打开 <code>src/pages/about.astro</code>，将此段替换为你自己的履历背景、长期关注的技术方向、代表项目或联系方式（如 GitHub、邮箱与 RSS）。
+        </p>
+      </blockquote>
+
+      <h2>这里写些什么</h2>
+      <ul>
+        <li><strong>文章：</strong>成体系的工程实践复盘、浏览器与渲染原理拆解，以及架构权衡笔记。</li>
+        <li><strong>Note：</strong>轻量的灵感切片、工具配置备忘与阶段性思考记录。</li>
+      </ul>
+    </div>
+
+    <nav
+      class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-7 text-sm"
+      aria-label="页面导航"
+    >
+      <a
+        href="/"
+        class="group inline-flex items-center gap-2 text-[var(--ink-muted)] no-underline transition-colors hover:text-[var(--ink-text)]"
+      >
+        <span
+          aria-hidden="true"
+          class="inline-block transition-transform duration-200 group-hover:-translate-x-1 group-hover:text-[var(--ink-crimson)]"
+        >
+          ←
+        </span>
+        <span>返回首页</span>
+      </a>
+
+      <a
+        href="/note/"
+        class="group inline-flex items-center gap-1.5 text-[var(--ink-muted)] no-underline transition-colors hover:text-[var(--ink-text)]"
+      >
+        <span>浏览 Note 随记</span>
+        <span
+          aria-hidden="true"
+          class="inline-block transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[var(--ink-crimson)]"
+        >
+          →
+        </span>
+      </a>
+    </nav>
   </article>
 </BaseLayout>

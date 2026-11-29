@@ -13,32 +13,113 @@ interface Props {
 
 const { entry, backHref, backLabel, backNavLabel, footerBackLink = false } = Astro.props;
 const { title, description, pubDate } = entry.data;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const collectionLabel = entry.collection === 'note' ? 'Note' : '文章';
+
+// Estimate reading time from raw Markdown body (CJK characters + Latin words)
+const rawBody = (entry.body ?? '')
+  .replace(/```[\s\S]*?```/g, ' ')
+  .replace(/`[^`]*`/g, ' ')
+  .replace(/[#>*_\-[\]()]/g, ' ');
+const cjkCount = (rawBody.match(/[\u4e00-\u9fff]/g) ?? []).length;
+const latinWords = (rawBody.replace(/[\u4e00-\u9fff]/g, ' ').match(/[A-Za-z0-9_]+/g) ?? []).length;
+const readingMinutes = Math.max(1, Math.round(cjkCount / 360 + latinWords / 220));
 ---
 
-<BaseLayout title={title} description={description}>
-  <article class="post">
-    <nav class="back-link" aria-label={backNavLabel}>
-      <a href={backHref}>← {backLabel}</a>
+<BaseLayout
+  title={title}
+  description={description}
+  isArticle={true}
+  articleTitle={title}
+  backHref={backHref}
+  backLabel={backLabel}
+  headings={tocHeadings}
+>
+  <!-- Pure serene reading column (~46rem, 90% clean whitespace, zero background distractions) -->
+  <article class="mx-auto max-w-[46rem]">
+    <nav class="mb-8" aria-label={backNavLabel}>
+      <a
+        href={backHref}
+        class="group inline-flex items-center gap-2 text-sm text-[var(--ink-muted)] no-underline transition-colors hover:text-[var(--ink-text)]"
+      >
+        <span
+          aria-hidden="true"
+          class="inline-block transition-transform duration-200 group-hover:-translate-x-1 group-hover:text-[var(--ink-crimson)]"
+        >
+          ←
+        </span>
+        <span>{backLabel}</span>
+      </a>
     </nav>
 
-    <header class="post-header">
-      <h1>{title}</h1>
-      <p class="post-meta">
-        <time datetime={toDateAttribute(pubDate)}>
+    <header class="mb-10">
+      <div class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs tracking-wide text-[var(--ink-muted)]">
+        <span class="inline-flex items-center gap-1.5 rounded-xs border border-[var(--border)] bg-[var(--surface-soft)] px-2 py-0.5 font-medium text-[var(--ink-text)]">
+          <span
+            class="inline-block h-1.5 w-1.5 rotate-45"
+            style="background-color: var(--ink-crimson);"
+            aria-hidden="true"
+          ></span>
+          {collectionLabel}
+        </span>
+
+        <time
+          datetime={toDateAttribute(pubDate)}
+          class="font-mono tabular-nums"
+        >
           {formatDate(pubDate)}
         </time>
-      </p>
+
+        <span aria-hidden="true" class="opacity-40">·</span>
+
+        <span class="font-mono tabular-nums">约 {readingMinutes} 分钟阅读</span>
+      </div>
+
+      <h1 class="m-0 font-serif text-[clamp(1.75rem,3.6vw,2.35rem)] leading-[1.28] font-bold tracking-[-0.02em] text-[var(--ink-text)]">
+        {title}
+      </h1>
+
+      {description && (
+        <p class="mt-4 mb-0 text-[1.02rem] leading-relaxed text-[var(--ink-muted)]">
+          {description}
+        </p>
+      )}
+
+      <hr class="ink-hairline mt-8" />
     </header>
 
     <div class="prose">
       <Content />
     </div>
 
-    {footerBackLink && (
-      <nav class="post-footer back-link" aria-label="文章底部返回">
-        <a href={backHref}>← {backLabel}</a>
+    <div class="mt-14 pt-8 border-t border-[var(--border)]">
+      <nav
+        class="flex flex-wrap items-center justify-between gap-4 text-sm"
+        aria-label={footerBackLink ? '文章底部返回' : backNavLabel}
+      >
+        <a
+          href={backHref}
+          class="group inline-flex items-center gap-2 text-[var(--ink-muted)] no-underline transition-colors hover:text-[var(--ink-text)]"
+        >
+          <span
+            aria-hidden="true"
+            class="inline-block transition-transform duration-200 group-hover:-translate-x-1 group-hover:text-[var(--ink-crimson)]"
+          >
+            ←
+          </span>
+          <span>{backLabel}</span>
+        </a>
+
+        <a
+          href="#main"
+          class="inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-[var(--ink-muted)] no-underline transition-colors hover:text-[var(--ink-crimson)]"
+        >
+          <span>回到顶部</span>
+          <span aria-hidden="true">↑</span>
+        </a>
       </nav>
-    )}
+    </div>
   </article>
 </BaseLayout>

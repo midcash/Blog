@@ -1,363 +1,502 @@
-:root {
-  --bg: #fdfdfc;
+@import "tailwindcss";
+
+/* ============================================================================
+ * 弓马录 (Gongma-lu) Design Tokens & First-Principles Stylesheet
+ * ----------------------------------------------------------------------------
+ * 1. DESIGN TOKENS (Semantic Layer):
+ *    All colors are defined as semantic CSS custom properties on `:root` and
+ *    switched atomically via `html[data-theme="day" | "night"]`.
+ *    - Day ("宣纸白昼"): Warm Xuan-paper ivory canvas with obsidian ink and
+ *      an inverted obsidian Dynamic Island for immediate figure-ground contrast.
+ *    - Night ("玄墨黑夜"): Deep obsidian-ink canvas with luminous ivory text
+ *      and an inverted alabaster Dynamic Island.
+ *    - Both themes share a restrained crimson glint (`--ink-crimson`) reserved
+ *      for arrowhead tips, vermilion seals, focus rings, and active callouts.
+ *
+ * 2. CSS CASCADE LAYERING (Tailwind v4):
+ *    In Tailwind v4, utility classes live inside `@layer utilities`.
+ *    Placing element defaults inside `@layer base` and reusable motifs/prose
+ *    inside `@layer components` ensures Tailwind utilities always compose
+ *    predictably without `!important` or specificity wars.
+ *
+ * 3. MOTION & ACCESSIBILITY:
+ *    Entrance guards (`html[data-entrance="playing"]`) prevent first-paint
+ *    scroll bleed and orchestrate a clean opacity reveal after the ink-arrow
+ *    handoff, while `@media (prefers-reduced-motion: reduce)` neutralizes
+ *    non-essential motion for users who prefer stillness.
+ * ============================================================================ */
+
+:root,
+html[data-theme="day"] {
+  /* Paper & Surface Palette — 宣纸白昼 */
+  --bg: #f6f5f0;
   --surface: #ffffff;
-  --text: #1f2933;
-  --muted: #5f6b76;
-  --border: #e3e7eb;
-  --accent: #0b5fa5;
-  --accent-soft: #eaf3fb;
-  --focus: #c2410c;
-  --radius: 8px;
-  --page-width: 50rem;
-  --page-padding: clamp(1rem, 4vw, 2rem);
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC",
-    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --mono: ui-monospace, SFMono-Regular, "SF Mono", Consolas,
+  --surface-soft: #efece5;
+
+  /* Ink & Hierarchy (with --ink-* semantic aliases) */
+  --text: #121214;
+  --muted: #5c5a55;
+  --border: rgba(18, 18, 20, 0.12);
+  --border-strong: rgba(18, 18, 20, 0.24);
+  --ink-bg: var(--bg);
+  --ink-surface: var(--surface);
+  --ink-text: var(--text);
+  --ink-muted: var(--muted);
+  --ink-border: var(--border);
+
+  /* Crimson Glint & Chessboard Motif */
+  --ink-crimson: #b91c1c;
+  --ink-crimson-soft: rgba(185, 28, 28, 0.09);
+  --accent: var(--ink-crimson);
+  --focus: var(--ink-crimson);
+  --chess-dark: rgba(18, 18, 20, 0.045);
+
+  /* Inverted Dynamic Island — Obsidian Pill on Xuan Paper */
+  --island-bg: #111113;
+  --island-text: #f5f3ee;
+  --island-muted: rgba(245, 243, 238, 0.62);
+  --island-border: rgba(245, 243, 238, 0.14);
+  --island-pill-active: rgba(245, 243, 238, 0.14);
+  --island-shadow:
+    0 16px 38px -12px rgba(12, 12, 14, 0.44),
+    0 2px 8px rgba(12, 12, 14, 0.2);
+
+  /* Editorial Code Surfaces */
+  --code-inline-bg: rgba(18, 18, 20, 0.06);
+  --code-block-bg: #141418;
+  --code-block-text: #eceae4;
+  --code-block-border: rgba(18, 18, 20, 0.16);
+
+  /* Typography & Measure */
+  --font-sans:
+    "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif:
+    "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong",
+    Georgia, serif;
+  --font-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Consolas,
     "Liberation Mono", Menlo, monospace;
+  --page-width: 54rem;
+  --page-padding: clamp(1.125rem, 4vw, 2.25rem);
+  --radius: 8px;
+
   color-scheme: light;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+html[data-theme="night"] {
+  /* Obsidian & Ink Surface Palette — 玄墨黑夜 */
+  --bg: #0c0c0e;
+  --surface: #151519;
+  --surface-soft: #1c1c22;
+
+  /* Ivory Text & Hierarchy */
+  --text: #f3f1eb;
+  --muted: #98958e;
+  --border: rgba(243, 241, 235, 0.11);
+  --border-strong: rgba(243, 241, 235, 0.22);
+
+  /* Crimson Glint & Chessboard Motif */
+  --ink-crimson: #dc2626;
+  --ink-crimson-soft: rgba(220, 38, 38, 0.16);
+  --accent: var(--ink-crimson);
+  --focus: var(--ink-crimson);
+  --chess-dark: rgba(243, 241, 235, 0.045);
+
+  /* Inverted Dynamic Island — Alabaster Pill on Obsidian Ink */
+  --island-bg: #f2f0e9;
+  --island-text: #111113;
+  --island-muted: rgba(17, 17, 19, 0.58);
+  --island-border: rgba(17, 17, 19, 0.14);
+  --island-pill-active: rgba(17, 17, 19, 0.1);
+  --island-shadow:
+    0 18px 42px -12px rgba(0, 0, 0, 0.68),
+    0 0 0 1px rgba(242, 240, 233, 0.16);
+
+  /* Editorial Code Surfaces */
+  --code-inline-bg: rgba(243, 241, 235, 0.09);
+  --code-block-bg: #08080a;
+  --code-block-text: #f0eee8;
+  --code-block-border: rgba(243, 241, 235, 0.12);
+
+  color-scheme: dark;
 }
 
-html {
-  -webkit-text-size-adjust: 100%;
-}
+/* ============================================================================
+ * Base Layer — Document Typography, Selection, Focus & Theme Transitions
+ * ============================================================================ */
 
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--sans);
-  font-size: 1rem;
-  line-height: 1.7;
-}
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--text);
+  }
 
-a {
-  color: var(--accent);
-  text-underline-offset: 0.18em;
-}
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition:
+      background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
-a:hover {
-  text-decoration-thickness: 2px;
-}
-
-:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
-  border-radius: 2px;
-}
-
-.container {
-  width: min(100%, var(--page-width));
-  margin-inline: auto;
-  padding-inline: var(--page-padding);
-}
-
-.skip-link {
-  position: absolute;
-  top: -100px;
-  left: 1rem;
-  z-index: 10;
-  padding: 0.6rem 0.9rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.skip-link:focus {
-  top: 1rem;
-}
-
-.site-header {
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.header-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  padding-block: 1rem;
-}
-
-.site-name {
-  color: var(--text);
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  text-decoration: none;
-}
-
-.nav-list {
-  display: flex;
-  gap: 1.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.nav-list a {
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.nav-list a:hover,
-.nav-list a[aria-current] {
-  color: var(--accent);
-}
-
-main {
-  padding-block: 3rem 4rem;
-}
-
-.intro {
-  margin-bottom: 2.5rem;
-}
-
-.intro h1 {
-  margin: 0 0 0.5rem;
-  font-size: clamp(2rem, 5vw, 2.75rem);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-
-.lead {
-  max-width: 38rem;
-  margin: 0;
-  color: var(--muted);
-  font-size: 1.125rem;
-  overflow-wrap: anywhere;
-}
-
-.section-title {
-  margin: 0 0 1rem;
-  font-size: 1.35rem;
-  line-height: 1.3;
-}
-
-.post-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--border);
-}
-
-.post-item {
-  padding-block: 1.35rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.post-item :is(h2, h3) {
-  margin: 0 0 0.3rem;
-  font-size: 1.2rem;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.post-item :is(h2, h3) a {
-  color: var(--text);
-  text-decoration: none;
-}
-
-.post-item :is(h2, h3) a:hover {
-  color: var(--accent);
-  text-decoration: underline;
-}
-
-.post-meta {
-  margin: 0 0 0.45rem;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.post-description {
-  margin: 0;
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-
-.about-link {
-  margin-top: 2rem;
-}
-
-.page h1,
-.post h1 {
-  margin: 0 0 0.5rem;
-  font-size: clamp(1.75rem, 4.5vw, 2.35rem);
-  line-height: 1.25;
-  letter-spacing: -0.015em;
-  overflow-wrap: anywhere;
-}
-
-.page p {
-  margin-block: 1.25rem;
-}
-
-.back-link {
-  margin: 0 0 1.75rem;
-  font-size: 0.95rem;
-}
-
-.back-link a {
-  text-decoration: none;
-}
-
-.back-link a:hover {
-  text-decoration: underline;
-}
-
-.post-header {
-  margin-bottom: 2.25rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.post-footer {
-  margin-top: 3rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border);
-}
-
-.prose {
-  overflow-wrap: break-word;
-}
-
-.prose > :first-child {
-  margin-top: 0;
-}
-
-.prose h2,
-.prose h3,
-.prose h4 {
-  margin-top: 2.25rem;
-  margin-bottom: 0.75rem;
-  line-height: 1.35;
-}
-
-.prose h2 {
-  font-size: 1.5rem;
-}
-
-.prose h3 {
-  font-size: 1.25rem;
-}
-
-.prose h4 {
-  font-size: 1.1rem;
-}
-
-.prose p,
-.prose ul,
-.prose ol,
-.prose blockquote,
-.prose pre,
-.prose table {
-  margin-block: 1.25rem;
-}
-
-.prose ul,
-.prose ol {
-  padding-left: 1.5rem;
-}
-
-.prose li + li {
-  margin-top: 0.35rem;
-}
-
-.prose code {
-  padding: 0.15em 0.35em;
-  background: #eef1f4;
-  border-radius: 4px;
-  font-family: var(--mono);
-  font-size: 0.9em;
-  overflow-wrap: anywhere;
-}
-
-.prose pre {
-  max-width: 100%;
-  padding: 1rem 1.25rem;
-  overflow-x: auto;
-  background: #1f2933;
-  border-radius: var(--radius);
-  color: #e8edf2;
-  line-height: 1.55;
-  -webkit-overflow-scrolling: touch;
-}
-
-.prose pre code {
-  padding: 0;
-  background: transparent;
-  color: inherit;
-  font-size: 0.875rem;
-  overflow-wrap: normal;
-  white-space: pre;
-}
-
-.prose blockquote {
-  margin-inline: 0;
-  padding-left: 1rem;
-  border-left: 3px solid var(--border);
-  color: var(--muted);
-}
-
-.prose blockquote > :first-child {
-  margin-top: 0;
-}
-
-.prose blockquote > :last-child {
-  margin-bottom: 0;
-}
-
-.prose img {
-  max-width: 100%;
-  height: auto;
-}
-
-.prose table {
-  display: block;
-  max-width: 100%;
-  overflow-x: auto;
-  border-collapse: collapse;
-}
-
-.prose th,
-.prose td {
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--border);
-  text-align: left;
-}
-
-.prose th {
-  background: #f4f6f8;
-}
-
-.site-footer {
-  padding-block: 1.5rem;
-  border-top: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.site-footer p {
-  margin: 0;
-}
-
-@media (max-width: 32rem) {
   main {
-    padding-block: 2.25rem 3rem;
+    opacity: 1;
+    transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .intro {
-    margin-bottom: 2rem;
+  a {
+    color: inherit;
+    text-underline-offset: 0.22em;
   }
 
-  .post-item :is(h2, h3) {
-    font-size: 1.125rem;
+  ::selection {
+    background-color: var(--ink-crimson);
+    color: #f6f5f0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+}
+
+/* ============================================================================
+ * Entrance Animation State Guard (Unlayered so state lock always wins)
+ * ----------------------------------------------------------------------------
+ * While `InkEntrance` is drawing the bow and firing the ink arrow toward the
+ * Dynamic Island, body scrolling is locked and `<main>` waits at opacity 0.
+ * Once `dataset.entrance` transitions to `"done"`, `<main>` fades in smoothly.
+ * ============================================================================ */
+
+html[data-entrance="playing"] body {
+  overflow: hidden;
+}
+
+html[data-entrance="playing"] main {
+  opacity: 0;
+}
+
+/* ============================================================================
+ * Reusable Visual Motifs & Editorial Utilities
+ * ============================================================================ */
+
+@layer components {
+  .container {
+    width: min(100%, var(--page-width));
+    margin-inline: auto;
+    padding-inline: var(--page-padding);
+  }
+
+  .skip-link {
+    position: absolute;
+    top: -120px;
+    left: 1rem;
+    z-index: 60;
+    padding: 0.55rem 0.9rem;
+    background-color: var(--island-bg);
+    color: var(--island-text);
+    border: 1px solid var(--island-border);
+    border-radius: 999px;
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  /* Subtle diagonal monochrome chessboard motif echoing Kazimierz / Platinum */
+  .chess-motif {
+    background-image:
+      linear-gradient(
+        45deg,
+        var(--chess-dark) 25%,
+        transparent 25%,
+        transparent 75%,
+        var(--chess-dark) 75%,
+        var(--chess-dark)
+      ),
+      linear-gradient(
+        45deg,
+        var(--chess-dark) 25%,
+        transparent 25%,
+        transparent 75%,
+        var(--chess-dark) 75%,
+        var(--chess-dark)
+      );
+    background-size: 28px 28px;
+    background-position:
+      0 0,
+      14px 14px;
+  }
+
+  /* Razor-sharp ink divider that fades cleanly at both ends */
+  .ink-hairline {
+    height: 1px;
+    width: 100%;
+    border: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--border-strong) 18%,
+      var(--border-strong) 82%,
+      transparent 100%
+    );
+  }
+
+  /* Minimalist Chinese vermilion seal stamp (印章) */
+  .seal-stamp {
+    display: inline-grid;
+    place-items: center;
+    padding: 0.2rem 0.32rem;
+    border: 1.5px solid var(--ink-crimson);
+    border-radius: 2px;
+    color: var(--ink-crimson);
+    font-family: var(--font-serif);
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0.08em;
+    user-select: none;
+    background-color: var(--ink-crimson-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink-crimson) 24%, transparent);
+  }
+
+  /* ==========================================================================
+   * Editorial Prose Typography (.prose) for Markdown Articles & Notes
+   * --------------------------------------------------------------------------
+   * `scroll-margin-top: 6rem` guarantees headings scrolled into view from the
+   * Dynamic Island TOC or URL anchors never slide underneath the floating pill.
+   * ========================================================================== */
+
+  .prose {
+    color: var(--text);
+    font-size: 1.035rem;
+    line-height: 1.85;
+    overflow-wrap: break-word;
+  }
+
+  .prose > :first-child {
+    margin-top: 0;
+  }
+
+  .prose > :last-child {
+    margin-bottom: 0;
+  }
+
+  .prose h2,
+  .prose h3,
+  .prose h4 {
+    scroll-margin-top: 6rem;
+    color: var(--text);
+    font-family: var(--font-serif);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+  }
+
+  .prose h2 {
+    margin-top: 2.75rem;
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 1.55rem;
+  }
+
+  .prose h3 {
+    margin-top: 2.15rem;
+    margin-bottom: 0.7rem;
+    font-size: 1.25rem;
+  }
+
+  .prose h4 {
+    margin-top: 1.75rem;
+    margin-bottom: 0.55rem;
+    font-size: 1.08rem;
+  }
+
+  .prose p,
+  .prose ul,
+  .prose ol,
+  .prose blockquote,
+  .prose pre,
+  .prose table,
+  .prose figure {
+    margin-block: 1.35rem;
+  }
+
+  .prose a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--ink-crimson) 55%, var(--border-strong));
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.24em;
+    transition:
+      color 160ms ease,
+      text-decoration-color 160ms ease;
+  }
+
+  .prose a:hover {
+    color: var(--ink-crimson);
+    text-decoration-color: var(--ink-crimson);
+  }
+
+  .prose strong {
+    color: var(--text);
+    font-weight: 650;
+  }
+
+  .prose hr {
+    margin-block: 2.5rem;
+    height: 1px;
+    border: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--border-strong) 20%,
+      var(--border-strong) 80%,
+      transparent 100%
+    );
+  }
+
+  .prose ul,
+  .prose ol {
+    padding-left: 1.5rem;
+  }
+
+  .prose ul {
+    list-style-type: disc;
+  }
+
+  .prose ol {
+    list-style-type: decimal;
+  }
+
+  .prose li {
+    padding-left: 0.2rem;
+  }
+
+  .prose li::marker {
+    color: var(--muted);
+  }
+
+  .prose li + li {
+    margin-top: 0.45rem;
+  }
+
+  .prose blockquote {
+    margin-inline: 0;
+    padding: 0.85rem 1.15rem;
+    border-left: 2.5px solid var(--ink-crimson);
+    background-color: var(--surface-soft);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    color: var(--muted);
+  }
+
+  .prose blockquote > :first-child {
+    margin-top: 0;
+  }
+
+  .prose blockquote > :last-child {
+    margin-bottom: 0;
+  }
+
+  .prose :not(pre) > code {
+    padding: 0.16em 0.42em;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background-color: var(--code-inline-bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.87em;
+    overflow-wrap: anywhere;
+  }
+
+  .prose pre {
+    max-width: 100%;
+    padding: 1.1rem 1.3rem;
+    overflow-x: auto;
+    border: 1px solid var(--code-block-border);
+    border-radius: var(--radius);
+    background-color: var(--code-block-bg);
+    color: var(--code-block-text);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .prose pre code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+    overflow-wrap: normal;
+    white-space: pre;
+  }
+
+  .prose img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .prose table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prose th,
+  .prose td {
+    padding: 0.6rem 0.85rem;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .prose th {
+    background-color: var(--surface-soft);
+    color: var(--text);
+    font-weight: 600;
+  }
+}
+
+/* ============================================================================
+ * Reduced-Motion Accessibility Fallback
+ * ============================================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  html[data-entrance="playing"] main {
+    opacity: 1;
   }
 }
